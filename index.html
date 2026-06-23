@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editable Table Cell Selection Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 900px;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f5f5f5;
+        }
+
+        td {
+            cursor: pointer;
+        }
+
+        td.selected {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+
+        input.cell-editor {
+            width: 95%;
+            border: none;
+            outline: none;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            background: #f8f8f8;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Editable Table Cell Selection</h2>
+
+<p>
+    Requirement:
+    <br>
+    <strong>
+        Select value ${test-data1} in the cell of table #{ui-identifier}
+        where the row number is ${test-data2}
+        and column number is ${test-data3}
+    </strong>
+</p>
+
+<!-- ui-identifier = editableEmployeeTable -->
+<table id="editableEmployeeTable">
+    <thead>
+        <tr>
+            <th>Column 1<br>ID</th>
+            <th>Column 2<br>Name</th>
+            <th>Column 3<br>Department</th>
+            <th>Column 4<br>Location</th>
+            <th>Column 5<br>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr>
+            <td>101</td>
+            <td>John</td>
+            <td>QA</td>
+            <td>Bangalore</td>
+            <td>Active</td>
+        </tr>
+        <tr>
+            <td>102</td>
+            <td>Mary</td>
+            <td>Development</td>
+            <td>Tokyo</td>
+            <td>Inactive</td>
+        </tr>
+        <tr>
+            <td>103</td>
+            <td>David</td>
+            <td>Support</td>
+            <td>London</td>
+            <td>Active</td>
+        </tr>
+        <tr>
+            <td>104</td>
+            <td>Sarah</td>
+            <td>DevOps</td>
+            <td>New York</td>
+            <td>Pending</td>
+        </tr>
+    </tbody>
+</table>
+
+<div id="result">
+    Double-click any cell to edit its value.
+</div>
+
+<script>
+
+    // Make table editable
+    document.querySelectorAll(
+        "#editableEmployeeTable tbody td"
+    ).forEach(cell => {
+
+        cell.addEventListener("dblclick", function () {
+
+            const currentValue = this.textContent.trim();
+
+            this.innerHTML =
+                `<input class="cell-editor"
+                        value="${currentValue}">`;
+
+            const input =
+                this.querySelector("input");
+
+            input.focus();
+
+            input.addEventListener("blur", () => {
+                this.textContent = input.value;
+            });
+
+            input.addEventListener("keydown", e => {
+                if (e.key === "Enter") {
+                    this.textContent = input.value;
+                }
+            });
+        });
+    });
+
+    /*
+      NLP Automation Helper
+
+      Example:
+      selectCellValue(
+          "editableEmployeeTable",
+          "Development",
+          2,
+          3
+      );
+    */
+    function selectCellValue(
+        tableId,
+        expectedValue,
+        rowNumber,
+        columnNumber
+    ) {
+
+        const table =
+            document.getElementById(tableId);
+
+        const rows =
+            table.querySelectorAll("tbody tr");
+
+        document
+            .querySelectorAll("td.selected")
+            .forEach(cell =>
+                cell.classList.remove("selected")
+            );
+
+        if (
+            rowNumber < 1 ||
+            rowNumber > rows.length
+        ) {
+            return false;
+        }
+
+        const cell =
+            rows[rowNumber - 1]
+                .cells[columnNumber - 1];
+
+        if (!cell) {
+            return false;
+        }
+
+        const actualValue =
+            cell.textContent.trim();
+
+        if (actualValue === expectedValue) {
+
+            cell.classList.add("selected");
+
+            document
+                .getElementById("result")
+                .innerHTML =
+                `
+                Selected Value:
+                <b>${actualValue}</b><br>
+
+                Row Number:
+                <b>${rowNumber}</b><br>
+
+                Column Number:
+                <b>${columnNumber}</b>
+                `;
+
+            return true;
+        }
+
+        document
+            .getElementById("result")
+            .innerHTML =
+            `
+            Value mismatch.<br>
+            Expected: <b>${expectedValue}</b><br>
+            Actual: <b>${actualValue}</b>
+            `;
+
+        return false;
+    }
+
+</script>
+
+</body>
+</html>
